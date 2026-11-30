@@ -1,0 +1,954 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MyCarManutecao</name>
+    </assembly>
+    <members>
+        <member name="T:MyCarManutecao.Controllers.ApiControllerBase">
+            <summary>Base dos controllers: monta as respostas no envelope { sucesso, mensagem, objeto }.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.ApiControllerBase.Sucesso``1(``0,System.String)">
+            <summary>200 com os dados (e mensagem opcional).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.ApiControllerBase.SucessoSemObjeto(System.String)">
+            <summary>200 só com a mensagem (ex.: exclusão).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.ApiControllerBase.Criado``1(System.String,System.Object,``0,System.String)">
+            <summary>201 com header Location apontando para a ação de consulta.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.AuthController.ForgotPassword(MyCarManutecao.DTOs.Auth.ForgotPasswordRequest)">
+            <summary>
+            Esqueci minha senha: envia uma senha temporária para o e-mail cadastrado.
+            A resposta é sempre a mesma, exista ou não uma conta com o e-mail (evita enumeração).
+            A senha atual continua válida até a temporária ser usada no login.
+            </summary>
+        </member>
+        <member name="T:MyCarManutecao.Controllers.NotificationsController">
+            <summary>Avisos de manutenção próxima/atrasada e registro do aparelho para push.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.NotificationsController.#ctor(MyCarManutecao.Services.Notifications.INotificationService)">
+            <summary>Avisos de manutenção próxima/atrasada e registro do aparelho para push.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.NotificationsController.List(System.Boolean,System.Int32,System.Threading.CancellationToken)">
+            <summary>Caixa de entrada de notificações (mais recentes primeiro).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.NotificationsController.RegisterDevice(MyCarManutecao.DTOs.Notifications.RegisterDeviceRequest,System.Threading.CancellationToken)">
+            <summary>Registra o token FCM do aparelho para receber push.</summary>
+            <remarks>Chame após o login e sempre que o Firebase renovar o token (onTokenRefresh).</remarks>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.NotificationsController.UnregisterDevice(MyCarManutecao.DTOs.Notifications.RegisterDeviceRequest,System.Threading.CancellationToken)">
+            <summary>Remove o aparelho (chame no logout).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Controllers.RemindersController">
+            <summary>Lembretes de manutenção por data e/ou quilometragem.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.RemindersController.#ctor(MyCarManutecao.Services.Interfaces.IReminderService)">
+            <summary>Lembretes de manutenção por data e/ou quilometragem.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.RemindersController.Upcoming(System.Boolean,System.Threading.CancellationToken)">
+            <summary>Lembretes em aberto de todos os veículos, do mais urgente para o menos urgente.</summary>
+            <remarks>
+            Use <c>only_alerts=true</c> para trazer só os vencidos e os que vencem em breve
+            (30 dias ou 1.000 km, considerando o que vier primeiro). Ideal para a tela inicial.
+            </remarks>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.RemindersController.Complete(System.Guid,MyCarManutecao.DTOs.Reminders.CompleteReminderRequest,System.Threading.CancellationToken)">
+            <summary>Registra que a manutenção do lembrete foi feita.</summary>
+            <remarks>
+            Se o lembrete for recorrente (ex.: a cada 10.000 km ou 12 meses), o próximo ciclo é
+            agendado a partir da data/km informadas. Sem corpo, usa hoje e a km atual do veículo.
+            Dica: ao cadastrar uma manutenção do mesmo tipo (revisão, troca de óleo, pneus, freios)
+            isso acontece automaticamente.
+            </remarks>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.RemindersController.SetDone(System.Guid,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Marca/desmarca o lembrete como concluído.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Controllers.VehiclePhotosController">
+            <summary>Galeria de fotos do veículo em vários ângulos (base para o modelo 3D no app).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclePhotosController.#ctor(MyCarManutecao.Services.Interfaces.IVehiclePhotoService)">
+            <summary>Galeria de fotos do veículo em vários ângulos (base para o modelo 3D no app).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclePhotosController.List(System.Guid,System.Threading.CancellationToken)">
+            <summary>Lista as fotos na ordem de captura (<c>sequence</c>), com ângulo, azimute e elevação.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclePhotosController.Upload(System.Guid,MyCarManutecao.DTOs.Documents.VehiclePhotoUploadForm,System.Threading.CancellationToken)">
+            <summary>Envia UMA foto (JPEG, PNG ou WEBP, até 10 MB). Para várias, faça uma requisição por foto.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclePhotosController.DeleteAll(System.Guid,System.Threading.CancellationToken)">
+            <summary>Apaga todas as fotos do veículo (ex.: refazer a captura do 3D).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclePhotosController.Update(System.Guid,MyCarManutecao.DTOs.Documents.VehiclePhotoUpdateRequest,System.Threading.CancellationToken)">
+            <summary>Altera ângulo, azimute, elevação, ordem ou capa (a imagem em si não muda).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclePhotosController.Download(System.Guid,System.Threading.CancellationToken)">
+            <summary>Baixa a imagem (exige o token, como o resto da API). Retorna o arquivo, não o envelope JSON.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Controllers.DocumentsController">
+            <summary>Notas fiscais e comprovantes (PDF ou foto), opcionalmente vinculados a uma manutenção.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.DocumentsController.#ctor(MyCarManutecao.Services.Interfaces.IVehicleDocumentService)">
+            <summary>Notas fiscais e comprovantes (PDF ou foto), opcionalmente vinculados a uma manutenção.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.DocumentsController.List(System.Guid,System.Nullable{System.Guid},System.Threading.CancellationToken)">
+            <summary>Lista as notas do veículo. Use <c>maintenance_id</c> para filtrar as de uma manutenção.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.DocumentsController.Upload(System.Guid,MyCarManutecao.DTOs.Documents.DocumentUploadForm,System.Threading.CancellationToken)">
+            <summary>Envia uma nota fiscal. PDF (ou foto JPEG/PNG/WEBP), até 20 MB.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.DocumentsController.Update(System.Guid,MyCarManutecao.DTOs.Documents.DocumentUpdateRequest,System.Threading.CancellationToken)">
+            <summary>Altera o título ou a manutenção vinculada (o arquivo em si não muda).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.DocumentsController.Download(System.Guid,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Baixa o arquivo. Use <c>inline=true</c> para abrir no visualizador em vez de baixar. Retorna o arquivo, não o envelope JSON.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Controllers.VehicleHistoryController">
+            <summary>Tela de histórico do app: custos, números do histórico e gasto por categoria.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehicleHistoryController.#ctor(MyCarManutecao.Services.Interfaces.IVehicleHistoryService)">
+            <summary>Tela de histórico do app: custos, números do histórico e gasto por categoria.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehicleHistoryController.Costs(System.Guid,System.Threading.CancellationToken)">
+            <summary>Total investido, gasto com manutenção, gasto com combustível e custo por km.</summary>
+            <remarks>Custo/km = total investido ÷ km registrados (maior km − menor km do histórico).</remarks>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehicleHistoryController.Stats(System.Guid,System.Threading.CancellationToken)">
+            <summary>Número de manutenções, de abastecimentos e km registrados.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehicleHistoryController.SpendingByCategory(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gasto por categoria de manutenção (pneus, revisão, freios, óleo, peças, outros).</summary>
+            <remarks>Todas as categorias são retornadas, mesmo com valor zero, ordenadas do maior gasto para o menor.</remarks>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclesController.List(System.Threading.CancellationToken)">
+            <summary>Lista os veículos (carros e motos) do usuário.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclesController.Create(MyCarManutecao.DTOs.Vehicles.VehicleRequest,System.Threading.CancellationToken)">
+            <summary>Cadastra um veículo.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclesController.Delete(System.Guid,System.Threading.CancellationToken)">
+            <summary>Remove o veículo e todo o seu histórico.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclesController.Health(System.Guid,System.Threading.CancellationToken)">
+            <summary>Saúde estimada de motor, bateria, pneus e freios (0.0 a 1.0).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclesController.HistorySummary(System.Guid,System.Threading.CancellationToken)">
+            <summary>Resumo do histórico para o relatório de venda do veículo.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Controllers.VehiclesController.FuelStats(System.Guid,System.Threading.CancellationToken)">
+            <summary>Estatísticas de combustível (consumo médio, custo por km, gasto no mês).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Data.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MyCarManutecao.Data.Migrations.RecurringRemindersAndNotifications">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.RecurringRemindersAndNotifications.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.RecurringRemindersAndNotifications.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.RecurringRemindersAndNotifications.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MyCarManutecao.Data.Migrations.VehiclePhotosAndDocuments">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.VehiclePhotosAndDocuments.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.VehiclePhotosAndDocuments.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.VehiclePhotosAndDocuments.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MyCarManutecao.Data.Migrations.PasswordReset">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.PasswordReset.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.PasswordReset.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MyCarManutecao.Data.Migrations.PasswordReset.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MyCarManutecao.DTOs.Common.ApiResponse`1">
+            <summary>
+            Envelope padrão de todas as respostas JSON da API.
+            <c>sucesso</c> diz se deu certo, <c>mensagem</c> explica o resultado (sempre presente em erro)
+            e <c>objeto</c> traz os dados (ou os erros de validação por campo).
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Common.ApiResponse`1.#ctor(System.Boolean,System.String,`0)">
+            <summary>
+            Envelope padrão de todas as respostas JSON da API.
+            <c>sucesso</c> diz se deu certo, <c>mensagem</c> explica o resultado (sempre presente em erro)
+            e <c>objeto</c> traz os dados (ou os erros de validação por campo).
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Common.StrongPasswordAttribute.Upper">
+            <remarks>
+            Pattern:<br/>
+            <code>[A-Z]</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match a character in the set [A-Z].<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Common.StrongPasswordAttribute.Lower">
+            <remarks>
+            Pattern:<br/>
+            <code>[a-z]</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match a character in the set [a-z].<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Common.StrongPasswordAttribute.Digit">
+            <remarks>
+            Pattern:<br/>
+            <code>[0-9]</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match a character in the set [0-9].<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Common.StrongPasswordAttribute.Symbol">
+            <remarks>
+            Pattern:<br/>
+            <code>[^a-zA-Z0-9]</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match any character other than an ASCII letter or digit.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Common.BrazilianPlateAttribute.PlateRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>^[A-Za-z]{3}-?[0-9][A-Za-z0-9][0-9]{2}$</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match if at the beginning of the string.<br/>
+            ○ Match an ASCII letter exactly 3 times.<br/>
+            ○ Match '-' atomically, optionally.<br/>
+            ○ Match a character in the set [0-9].<br/>
+            ○ Match an ASCII letter or digit.<br/>
+            ○ Match a character in the set [0-9] exactly 2 times.<br/>
+            ○ Match if at the end of the string or if before an ending newline.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.Documents.VehiclePhotoUploadForm">
+            <summary>Upload de uma foto do veículo (multipart/form-data). Envie uma requisição por foto.</summary>
+        </member>
+        <member name="P:MyCarManutecao.DTOs.Documents.VehiclePhotoUploadForm.File">
+            <summary>Imagem JPEG, PNG ou WEBP de até 10 MB.</summary>
+        </member>
+        <member name="P:MyCarManutecao.DTOs.Documents.VehiclePhotoUploadForm.Angle">
+            <summary>De onde a foto foi tirada (front, frontRight, right, rearRight, rear, rearLeft, left, frontLeft, top, interior, engine, other).</summary>
+        </member>
+        <member name="P:MyCarManutecao.DTOs.Documents.VehiclePhotoUploadForm.AzimuthDegrees">
+            <summary>0 a 359.9 graus ao redor do carro (0 = frente, sentido horário). Se omitido, é deduzido do <c>angle</c>.</summary>
+        </member>
+        <member name="P:MyCarManutecao.DTOs.Documents.VehiclePhotoUploadForm.ElevationDegrees">
+            <summary>-90 a 90 graus (0 = altura do carro).</summary>
+        </member>
+        <member name="P:MyCarManutecao.DTOs.Documents.VehiclePhotoUploadForm.Sequence">
+            <summary>Ordem de captura. Se omitido, vai para o final.</summary>
+        </member>
+        <member name="P:MyCarManutecao.DTOs.Documents.VehiclePhotoUploadForm.IsCover">
+            <summary>Usar como foto de capa. A primeira foto do veículo vira capa automaticamente.</summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.Documents.DocumentUploadForm">
+            <summary>Upload de nota fiscal / comprovante (multipart/form-data).</summary>
+        </member>
+        <member name="P:MyCarManutecao.DTOs.Documents.DocumentUploadForm.File">
+            <summary>PDF (ou foto JPEG/PNG/WEBP da nota) de até 20 MB.</summary>
+        </member>
+        <member name="P:MyCarManutecao.DTOs.Documents.DocumentUploadForm.Title">
+            <summary>Descrição exibida no app. Se vazio, usa o nome do arquivo.</summary>
+        </member>
+        <member name="P:MyCarManutecao.DTOs.Documents.DocumentUploadForm.MaintenanceId">
+            <summary>Manutenção (do mesmo veículo) a que a nota pertence.</summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.History.HistoryCostsResponse">
+            <summary>Quanto o veículo já custou: total investido, manutenção, combustível e custo por km.</summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.History.HistoryCostsResponse.#ctor(System.Guid,System.Decimal,System.Decimal,System.Decimal,System.Int32,System.Nullable{System.Decimal})">
+            <summary>Quanto o veículo já custou: total investido, manutenção, combustível e custo por km.</summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.History.HistoryStatsResponse">
+            <summary>Volume de registros: número de manutenções, abastecimentos e km registrados.</summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.History.HistoryStatsResponse.#ctor(System.Guid,System.Int32,System.Int32,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Int32,System.Nullable{System.DateTime})">
+            <summary>Volume de registros: número de manutenções, abastecimentos e km registrados.</summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.History.CategorySpendingItem">
+            <summary>Gasto de uma categoria de manutenção (pneus, revisão, freios, óleo...).</summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.History.CategorySpendingItem.#ctor(MyCarManutecao.Models.Enums.MaintenanceCategory,System.Decimal,System.Int32,System.Decimal)">
+            <summary>Gasto de uma categoria de manutenção (pneus, revisão, freios, óleo...).</summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.History.CategorySpendingResponse">
+            <summary>
+            Gasto por categoria. Traz todas as categorias, inclusive as zeradas,
+            para o app montar a tela sempre com os mesmos itens.
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.History.CategorySpendingResponse.#ctor(System.Guid,System.Decimal,System.Collections.Generic.IReadOnlyList{MyCarManutecao.DTOs.History.CategorySpendingItem})">
+            <summary>
+            Gasto por categoria. Traz todas as categorias, inclusive as zeradas,
+            para o app montar a tela sempre com os mesmos itens.
+            </summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.Notifications.RegisterDeviceRequest">
+            <summary>Token FCM do aparelho (FirebaseMessaging.instance.getToken() no Flutter).</summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Notifications.RegisterDeviceRequest.#ctor(System.String,System.Nullable{MyCarManutecao.Models.Enums.DevicePlatform})">
+            <summary>Token FCM do aparelho (FirebaseMessaging.instance.getToken() no Flutter).</summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.Reminders.ReminderRequest">
+            <summary>
+            Lembrete simples: informe <c>due_date</c> e/ou <c>due_odometer</c>.
+            Lembrete recorrente: informe <c>interval_km</c> e/ou <c>interval_months</c>
+            (ex.: 10000 km ou 12 meses, o que vier primeiro) e, opcionalmente, quando foi
+            a última manutenção (<c>last_done_date</c>/<c>last_done_odometer</c>).
+            Sem a última manutenção, o ciclo começa hoje com a km atual do veículo.
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Reminders.ReminderRequest.#ctor(System.Nullable{MyCarManutecao.Models.Enums.ReminderType},System.String,System.Nullable{System.DateTime},System.Nullable{System.Int32},System.Nullable{System.Boolean},System.String,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.DateTime},System.Nullable{System.Int32})">
+            <summary>
+            Lembrete simples: informe <c>due_date</c> e/ou <c>due_odometer</c>.
+            Lembrete recorrente: informe <c>interval_km</c> e/ou <c>interval_months</c>
+            (ex.: 10000 km ou 12 meses, o que vier primeiro) e, opcionalmente, quando foi
+            a última manutenção (<c>last_done_date</c>/<c>last_done_odometer</c>).
+            Sem a última manutenção, o ciclo começa hoje com a km atual do veículo.
+            </summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.Reminders.UpcomingReminderResponse">
+            <summary>Lembrete próximo/vencido de qualquer veículo do usuário (tela inicial e alertas).</summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Reminders.UpcomingReminderResponse.#ctor(MyCarManutecao.DTOs.Reminders.VehicleSummary,MyCarManutecao.DTOs.Reminders.ReminderResponse)">
+            <summary>Lembrete próximo/vencido de qualquer veículo do usuário (tela inicial e alertas).</summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.Reminders.CompleteReminderRequest">
+            <summary>Conclusão de um lembrete: data/km em que a manutenção foi feita (padrão: hoje e km atual).</summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Reminders.CompleteReminderRequest.#ctor(System.Nullable{System.DateTime},System.Nullable{System.Int32})">
+            <summary>Conclusão de um lembrete: data/km em que a manutenção foi feita (padrão: hoje e km atual).</summary>
+        </member>
+        <member name="T:MyCarManutecao.DTOs.Vehicles.VehicleHistorySummaryResponse">
+            <summary>Resumo consolidado do histórico – base para o relatório de venda do veículo.</summary>
+        </member>
+        <member name="M:MyCarManutecao.DTOs.Vehicles.VehicleHistorySummaryResponse.#ctor(System.Guid,System.Decimal,System.Decimal,System.Decimal,System.Int32,System.Int32,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Int32,System.Nullable{System.Decimal},System.Nullable{System.DateTime},System.Collections.Generic.IReadOnlyDictionary{System.String,System.Decimal})">
+            <summary>Resumo consolidado do histórico – base para o relatório de venda do veículo.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Extensions.InvariantFormValueProviderFactory">
+            <summary>
+            Lê campos de formulário com <see cref="P:System.Globalization.CultureInfo.InvariantCulture"/> (igual à query string e ao JSON),
+            para que números decimais do app (ex.: azimuth_degrees=22.5) não dependam do idioma do servidor.
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.Extensions.ServiceCollectionExtensions.AddPasswordReset(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>"Esqueci minha senha": fila + worker em segundo plano + envio de e-mail (SMTP).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Extensions.ServiceCollectionExtensions.AddFileStorage(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>Storage de objetos compatível com S3 (RustFS) para fotos de veículos e notas fiscais.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Extensions.ServiceCollectionExtensions.AddMaintenanceNotifications(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>Avisos de manutenção: caixa de entrada, job periódico e push (FCM se configurado).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Extensions.ServiceCollectionExtensions.TraduzirErroValidacao(System.String,Microsoft.AspNetCore.Mvc.ModelBinding.ModelError)">
+            <summary>Erros de leitura do JSON vêm em inglês e técnicos; troca por uma mensagem amigável.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Mappings.EntityMappings.DefaultAzimuth(MyCarManutecao.Models.Enums.VehiclePhotoAngle)">
+            <summary>Azimute padrão de cada ângulo (0 = frente, sentido horário visto de cima).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Mappings.EntityMappings.Apply(MyCarManutecao.Models.Entities.Reminder,MyCarManutecao.DTOs.Reminders.ReminderRequest,System.Int32,System.DateTime)">
+            <param name="currentOdometer">Km atual do veículo (base do ciclo quando a última manutenção não é informada).</param>
+            <param name="today">Data de hoje (idem).</param>
+        </member>
+        <member name="T:MyCarManutecao.Middlewares.GlobalExceptionHandler">
+            <summary>Converte exceções em { sucesso: false, mensagem, objeto: null } com o status HTTP adequado.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Middlewares.GlobalExceptionHandler.#ctor(Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Middlewares.GlobalExceptionHandler})">
+            <summary>Converte exceções em { sucesso: false, mensagem, objeto: null } com o status HTTP adequado.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Models.Entities.Notification">
+            <summary>Notificação exibida na caixa de entrada do app (e enviada por push, se configurado).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Models.Entities.DeviceToken">
+            <summary>Token FCM de um aparelho do usuário, usado para enviar push.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Models.Entities.Reminder">
+            <summary>
+            Lembrete de manutenção. Vence por data, por quilometragem ou pelo que vier primeiro.
+            Quando tem intervalo (ex.: a cada 10.000 km ou 12 meses) ele é recorrente:
+            ao ser concluído, o próximo ciclo é agendado automaticamente.
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.Models.Entities.Reminder.ScheduleFrom(System.DateTime,System.Int32)">
+            <summary>Calcula o vencimento a partir da última execução + intervalos.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Models.Entities.Reminder.Complete(System.DateTime,System.Int32)">
+            <summary>
+            Conclui o lembrete. Se for recorrente, agenda o próximo ciclo a partir
+            da data/km em que a manutenção foi feita; senão, apenas marca como concluído.
+            </summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.User.TempPasswordHash">
+            <summary>Hash da senha temporária enviada por e-mail (nunca o texto puro).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.User.TempPasswordExpiresAt">
+            <summary>Validade da senha temporária.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.User.TempPasswordRequestedAt">
+            <summary>Último pedido de recuperação (para o intervalo mínimo entre pedidos).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.User.MustChangePassword">
+            <summary>Entrou com senha temporária: o app deve obrigar a troca de senha.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.Vehicle.CoverPhotoId">
+            <summary>Foto de capa (exibida na lista de veículos). Null = sem fotos. Mantida pelo serviço de fotos.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Models.Entities.VehicleDocument">
+            <summary>
+            Arquivo do veículo guardado no storage de objetos (RustFS/S3): nota fiscal em PDF ou foto do comprovante.
+            O banco guarda só os metadados; o conteúdo fica no bucket, na chave <see cref="P:MyCarManutecao.Models.Entities.VehicleDocument.ObjectKey"/>.
+            </summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.VehicleDocument.MaintenanceRecordId">
+            <summary>Manutenção à qual a nota pertence (opcional). Se a manutenção for apagada, o vínculo vira nulo.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.VehicleDocument.ObjectKey">
+            <summary>Chave do objeto no bucket. Nunca é montada com o nome enviado pelo usuário.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Models.Entities.VehiclePhoto">
+            <summary>
+            Foto do veículo tirada de um ângulo. O conjunto de fotos serve para a galeria
+            e como base para montar o modelo 3D no app (fotogrametria).
+            A foto é imutável: para "trocar", envia uma nova e apaga a antiga.
+            </summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.VehiclePhoto.AzimuthDegrees">
+            <summary>Ângulo horizontal ao redor do carro, visto de cima, sentido horário: 0 = frente, 90 = lado direito, 180 = traseira, 270 = lado esquerdo.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.VehiclePhoto.ElevationDegrees">
+            <summary>Altura da câmera: 0 = altura do carro, positivo = de cima, negativo = de baixo.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.VehiclePhoto.Sequence">
+            <summary>Ordem de captura (o 3D usa as fotos em sequência).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Models.Entities.VehiclePhoto.ObjectKey">
+            <summary>Chave do objeto no bucket. Nunca é montada com o nome enviado pelo usuário.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Models.Enums.ReminderDueBy">
+            <summary>Qual critério vence primeiro: a data ou a quilometragem.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Models.Enums.VehiclePhotoAngle">
+            <summary>Posição da câmera em relação ao veículo (guia de captura no app).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.JwtOptions.Key">
+            <summary>Chave HMAC-SHA256. Mínimo de 32 caracteres (256 bits). NUNCA versionar em produção.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.GoogleAuthOptions.ClientIds">
+            <summary>Client IDs (Android, iOS, Web) aceitos como "audience" do ID token do Google.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.NotificationOptions.Enabled">
+            <summary>Liga/desliga o job que verifica os lembretes e gera os avisos.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.NotificationOptions.CheckIntervalMinutes">
+            <summary>De quanto em quanto tempo os lembretes são verificados.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.NotificationOptions.RetentionDays">
+            <summary>Notificações mais antigas que isso são apagadas.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.FirebaseOptions.CredentialsPath">
+            <summary>Caminho do JSON da service account do Firebase. Vazio = push desabilitado.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Options.StorageOptions">
+            <summary>Storage de objetos compatível com S3 (RustFS em dev) para fotos e notas fiscais.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.StorageOptions.ServiceUrl">
+            <summary>Endpoint S3. Ex.: http://localhost:9000 (API rodando no host) ou http://MyCarStorage:9000 (na rede Docker).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.StorageOptions.AccessKey">
+            <summary>Access key do RustFS. NUNCA versionar: use user-secrets ou variável de ambiente (Storage__AccessKey).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.StorageOptions.SecretKey">
+            <summary>Secret key do RustFS. NUNCA versionar: use user-secrets ou variável de ambiente (Storage__SecretKey).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.StorageOptions.BucketName">
+            <summary>Bucket (privado) onde os arquivos ficam. Criado automaticamente na inicialização.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.SecurityOptions.TempPasswordMinutes">
+            <summary>Validade da senha temporária enviada no "esqueci minha senha".</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.SecurityOptions.PasswordResetCooldownMinutes">
+            <summary>Intervalo mínimo entre dois envios de senha temporária para a mesma conta.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Options.EmailOptions">
+            <summary>Envio de e-mails (recuperação de senha) via Resend ou SMTP. Sem configuração = envio desabilitado.</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.EmailOptions.ResendApiKey">
+            <summary>API key do Resend (re_...). NUNCA versionar: use user-secrets ou variável de ambiente (Email__ResendApiKey).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.EmailOptions.SecureSocket">
+            <summary>StartTls (porta 587), SslOnConnect (porta 465) ou None (somente dev, ex.: Mailpit).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.EmailOptions.Username">
+            <summary>NUNCA versionar: use user-secrets ou variável de ambiente (Email__Username).</summary>
+        </member>
+        <member name="P:MyCarManutecao.Options.EmailOptions.Password">
+            <summary>NUNCA versionar: use user-secrets ou variável de ambiente (Email__Password).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Repositories.Interfaces.IUnitOfWork">
+            <summary>Confirma as alterações de todos os repositórios em uma única transação.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Repositories.Interfaces.IVehicleRepository.GetOwnedAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Retorna o veículo somente se pertencer ao usuário (proteção contra IDOR).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Repositories.Interfaces.IReminderRepository.ListOpenByVehicleAndTypeAsync(System.Guid,MyCarManutecao.Models.Enums.ReminderType,System.Threading.CancellationToken)">
+            <summary>Lembretes em aberto de um tipo (para fechar o ciclo quando a manutenção é registrada).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Repositories.Interfaces.IReminderRepository.ListOpenByUserAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Lembretes em aberto de todos os veículos do usuário (com o veículo carregado).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Repositories.Interfaces.IReminderRepository.ListOpenBatchAsync(System.Nullable{System.Guid},System.Int32,System.Threading.CancellationToken)">
+            <summary>Lote de lembretes em aberto de todos os usuários, paginado por Id (job de alertas).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Repositories.Interfaces.IVehiclePhotoRepository.GetFirstIdAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Primeira foto (pela ordem de captura) diferente de <paramref name="exceptId"/> — nova capa.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Repositories.Interfaces.OdometerPoint">
+            <summary>Leitura do histórico de quilometragem (abastecimentos + manutenções) para estimar o uso.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Repositories.Interfaces.OdometerPoint.#ctor(System.Guid,System.DateTime,System.Int32)">
+            <summary>Leitura do histórico de quilometragem (abastecimentos + manutenções) para estimar o uso.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Security.AllowWhenPasswordChangeRequiredAttribute">
+            <summary>Libera o endpoint para quem entrou com senha temporária e ainda precisa trocá-la.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Security.PasswordChangeRequiredFilter">
+            <summary>
+            Quem entrou com a senha temporária recebe um token com a claim "pwd_change".
+            Enquanto não cadastrar uma senha nova, só acessa os endpoints marcados com
+            <see cref="T:MyCarManutecao.Security.AllowWhenPasswordChangeRequiredAttribute"/> (trocar senha, logout, /me).
+            Garante no servidor que a senha temporária (que trafegou por e-mail) não vira a senha definitiva.
+            </summary>
+        </member>
+        <member name="T:MyCarManutecao.Security.TemporaryPasswordGenerator">
+            <summary>
+            Gera senhas temporárias com gerador criptograficamente seguro (CSPRNG).
+            Sempre contém maiúscula, minúscula, número e símbolo (atende ao [StrongPassword])
+            e evita caracteres ambíguos (0/O, 1/l/I) para facilitar a digitação.
+            </summary>
+        </member>
+        <member name="F:MyCarManutecao.Security.JwtTokenService.PasswordChangeRequiredClaim">
+            <summary>Presente quando o usuário entrou com senha temporária e precisa cadastrar uma nova.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Email.SmtpEmailSender">
+            <summary>Envio via SMTP (MailKit). Exige TLS por padrão (StartTls).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Email.SmtpEmailSender.#ctor(Microsoft.Extensions.Options.IOptions{MyCarManutecao.Options.EmailOptions},Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Services.Email.SmtpEmailSender})">
+            <summary>Envio via SMTP (MailKit). Exige TLS por padrão (StartTls).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Email.ResendEmailSender">
+            <summary>Envio via API HTTP do Resend (https://resend.com).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Email.ResendEmailSender.#ctor(Resend.IResend,Microsoft.Extensions.Options.IOptions{MyCarManutecao.Options.EmailOptions},Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Services.Email.ResendEmailSender})">
+            <summary>Envio via API HTTP do Resend (https://resend.com).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Email.DisabledEmailSender">
+            <summary>Usado quando o envio de e-mail não está configurado. Não registra o conteúdo (pode conter senha).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Email.DisabledEmailSender.#ctor(Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Services.Email.DisabledEmailSender})">
+            <summary>Usado quando o envio de e-mail não está configurado. Não registra o conteúdo (pode conter senha).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Implementations.IPasswordResetQueue">
+            <summary>
+            Fila em memória dos pedidos de "esqueci minha senha".
+            O endpoint só enfileira e responde na hora, com a MESMA resposta e o MESMO tempo
+            para e-mail cadastrado ou não — impede descobrir quais e-mails têm conta (enumeração).
+            </summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Implementations.PasswordResetWorker">
+            <summary>Consome a fila de recuperação de senha em segundo plano.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Implementations.PasswordResetWorker.#ctor(MyCarManutecao.Services.Implementations.PasswordResetQueue,Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Services.Implementations.PasswordResetWorker})">
+            <summary>Consome a fila de recuperação de senha em segundo plano.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Implementations.ReminderEvaluator">
+             <summary>
+             Regra "o que vier primeiro" (serviço de domínio puro, sem I/O).
+            
+             Ex.: revisão feita aos 10.000 km em 01/01 com intervalo de 10.000 km ou 12 meses.
+              - Quem roda 50 km/dia chega aos 20.000 km em ~200 dias → vence pela <b>km</b>.
+              - Quem roda 10 km/dia levaria ~1000 dias → vence pela <b>data</b> (1 ano).
+             A data em que a km será atingida é estimada pela média de km/dia do histórico.
+             </summary>
+        </member>
+        <member name="F:MyCarManutecao.Services.Implementations.ReminderEvaluator.SoonDays">
+            <summary>Mesma janela usada no app: "vence em breve" = 30 dias ou 1.000 km.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Implementations.IVehicleUsageEstimator">
+            <summary>Estima quantos km/dia cada veículo roda, a partir do histórico de abastecimentos e manutenções.</summary>
+        </member>
+        <member name="F:MyCarManutecao.Services.Implementations.VehicleUsageEstimator.RecentWindowDays">
+            <summary>Uso recente reflete melhor o hábito atual; sem dados recentes, usa todo o histórico.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Implementations.IRecurringReminderSync">
+            <summary>
+            Quando uma manutenção é registrada (ex.: troca de óleo), fecha o ciclo do
+            lembrete do mesmo tipo e agenda o próximo automaticamente.
+            </summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Implementations.VehiclePhotoService">
+            <summary>
+            Ordem das operações para banco e storage não ficarem inconsistentes:
+            upload → salva no banco (se falhar, apaga o objeto) → só então apaga o objeto antigo.
+            </summary>
+            <summary>
+            Galeria de fotos do veículo (vários ângulos, base para o 3D no app).
+            O veículo guarda qual foto é a capa (<see cref="P:MyCarManutecao.Models.Entities.Vehicle.CoverPhotoId"/>); este serviço mantém isso consistente.
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Implementations.VehiclePhotoService.#ctor(MyCarManutecao.Repositories.Interfaces.IVehiclePhotoRepository,MyCarManutecao.Services.Implementations.IVehicleOwnershipGuard,MyCarManutecao.Services.Storage.IFileStorage,MyCarManutecao.Repositories.Interfaces.IUnitOfWork,MyCarManutecao.Security.ICurrentUser,Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Services.Implementations.VehiclePhotoService})">
+            <summary>
+            Ordem das operações para banco e storage não ficarem inconsistentes:
+            upload → salva no banco (se falhar, apaga o objeto) → só então apaga o objeto antigo.
+            </summary>
+            <summary>
+            Galeria de fotos do veículo (vários ângulos, base para o 3D no app).
+            O veículo guarda qual foto é a capa (<see cref="P:MyCarManutecao.Models.Entities.Vehicle.CoverPhotoId"/>); este serviço mantém isso consistente.
+            </summary>
+        </member>
+        <member name="F:MyCarManutecao.Services.Implementations.VehiclePhotoService.MaxPhotosPerVehicle">
+            <summary>Fotogrametria costuma usar de 20 a 60 fotos; 120 dá folga para galeria + 3D.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Implementations.VehiclePhotoService.DeleteAllAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Apaga todas as fotos (ex.: refazer a captura do 3D do zero).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Implementations.StorageCleanup">
+            <summary>Remoção "best effort": o registro no banco já foi resolvido; falha no storage só gera log (objeto órfão).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Implementations.VehicleHistoryCalculator">
+            <summary>
+            Regras de cálculo do histórico do veículo. Classe pura (sem banco nem estado),
+            fácil de testar e reaproveitada por todos os endpoints de histórico.
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Implementations.VehicleHistoryCalculator.CalculateOdometerRange(System.Collections.Generic.IReadOnlyList{MyCarManutecao.Models.Entities.MaintenanceRecord},System.Collections.Generic.IReadOnlyList{MyCarManutecao.Models.Entities.FuelRecord})">
+            <summary>Menor e maior km registrados em manutenções e abastecimentos.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Implementations.VehicleHistoryService">
+            <summary>
+            Histórico do veículo: garante que o veículo é do usuário, busca os dados
+            e delega os cálculos ao <see cref="T:MyCarManutecao.Services.Implementations.VehicleHistoryCalculator"/>.
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Implementations.VehicleHistoryService.#ctor(MyCarManutecao.Services.Implementations.IVehicleOwnershipGuard,MyCarManutecao.Repositories.Interfaces.IMaintenanceRepository,MyCarManutecao.Repositories.Interfaces.IFuelRecordRepository,MyCarManutecao.Services.Implementations.VehicleHistoryCalculator)">
+            <summary>
+            Histórico do veículo: garante que o veículo é do usuário, busca os dados
+            e delega os cálculos ao <see cref="T:MyCarManutecao.Services.Implementations.VehicleHistoryCalculator"/>.
+            </summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Notifications.MaintenanceAlertMessageBuilder">
+            <summary>Monta o texto do aviso (SRP: só formatação, sem I/O).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Notifications.IMaintenanceAlertService.RunAsync(System.Threading.CancellationToken)">
+            <summary>Verifica todos os lembretes em aberto e gera avisos novos. Retorna quantos foram gerados.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Notifications.MaintenanceAlertService">
+            <summary>
+            Gera um aviso quando o lembrete entra em "vence em breve" e outro quando fica
+            "atrasado". Um mesmo estado nunca é avisado duas vezes; ao concluir ou editar,
+            o controle é zerado e o próximo ciclo volta a ser avisado.
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Notifications.MaintenanceAlertService.#ctor(MyCarManutecao.Repositories.Interfaces.IReminderRepository,MyCarManutecao.Repositories.Interfaces.INotificationRepository,MyCarManutecao.Repositories.Interfaces.IDeviceTokenRepository,MyCarManutecao.Services.Implementations.IVehicleUsageEstimator,MyCarManutecao.Services.Implementations.ReminderEvaluator,MyCarManutecao.Services.Notifications.MaintenanceAlertMessageBuilder,MyCarManutecao.Services.Notifications.IPushNotificationSender,MyCarManutecao.Repositories.Interfaces.IUnitOfWork,Microsoft.Extensions.Options.IOptions{MyCarManutecao.Options.NotificationOptions},System.TimeProvider,Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Services.Notifications.MaintenanceAlertService})">
+            <summary>
+            Gera um aviso quando o lembrete entra em "vence em breve" e outro quando fica
+            "atrasado". Um mesmo estado nunca é avisado duas vezes; ao concluir ou editar,
+            o controle é zerado e o próximo ciclo volta a ser avisado.
+            </summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Notifications.MaintenanceAlertWorker">
+            <summary>Job em segundo plano que roda a verificação periodicamente.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Notifications.MaintenanceAlertWorker.#ctor(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Options.IOptions{MyCarManutecao.Options.NotificationOptions},Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Services.Notifications.MaintenanceAlertWorker})">
+            <summary>Job em segundo plano que roda a verificação periodicamente.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Notifications.IPushNotificationSender">
+            <summary>Abstração do canal de push (DIP): hoje FCM, amanhã qualquer outro.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Notifications.IPushNotificationSender.SendAsync(System.Collections.Generic.IReadOnlyList{System.String},MyCarManutecao.Services.Notifications.PushMessage,System.Threading.CancellationToken)">
+            <returns>Tokens inválidos/expirados, que devem ser removidos do banco.</returns>
+        </member>
+        <member name="T:MyCarManutecao.Services.Notifications.NoOpPushNotificationSender">
+            <summary>Usado quando o Firebase não está configurado: as notificações ficam só na caixa de entrada do app.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Notifications.NoOpPushNotificationSender.#ctor(Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Services.Notifications.NoOpPushNotificationSender})">
+            <summary>Usado quando o Firebase não está configurado: as notificações ficam só na caixa de entrada do app.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Notifications.FcmPushNotificationSender">
+            <summary>Envia push via Firebase Cloud Messaging (Android/iOS/Web).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Storage.StoredFile">
+            <summary>Arquivo lido do storage. O chamador é responsável por descartar o <see cref="P:MyCarManutecao.Services.Storage.StoredFile.Content"/>.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Storage.StoredFile.#ctor(System.IO.Stream,System.String,System.Int64)">
+            <summary>Arquivo lido do storage. O chamador é responsável por descartar o <see cref="P:MyCarManutecao.Services.Storage.StoredFile.Content"/>.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Storage.IFileStorage">
+            <summary>Abstração do storage de objetos (permite trocar RustFS por S3/R2/MinIO sem mexer nas regras).</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Storage.IFileStorage.DownloadAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Retorna null se o objeto não existir.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Storage.IFileStorage.DeleteByPrefixAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Apaga todos os objetos com o prefixo (ex.: tudo de um veículo ou de um usuário).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Storage.StorageKeys">
+            <summary>Monta as chaves dos objetos. Sempre a partir de IDs, nunca do nome do arquivo enviado.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Storage.StorageBucketInitializer">
+            <summary>Garante que o bucket existe ao subir a API. Se o storage estiver fora do ar, só registra o aviso.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Storage.StorageBucketInitializer.#ctor(MyCarManutecao.Services.Storage.IFileStorage,Microsoft.Extensions.Logging.ILogger{MyCarManutecao.Services.Storage.StorageBucketInitializer})">
+            <summary>Garante que o bucket existe ao subir a API. Se o storage estiver fora do ar, só registra o aviso.</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Storage.UploadLimits">
+            <summary>Limites de upload (constantes porque também são usadas em atributos dos controllers).</summary>
+        </member>
+        <member name="F:MyCarManutecao.Services.Storage.UploadLimits.MultipartOverhead">
+            <summary>Folga para o envelope multipart (boundaries e campos de texto).</summary>
+        </member>
+        <member name="T:MyCarManutecao.Services.Storage.FileSignature">
+            <summary>
+            Identifica o tipo REAL do arquivo pelos primeiros bytes (assinatura / "magic number").
+            Não confia no Content-Type nem na extensão enviados pelo cliente.
+            </summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Storage.FileSignature.ValidateAsync(Microsoft.AspNetCore.Http.IFormFile,System.Int64,System.Collections.Generic.IReadOnlyList{MyCarManutecao.Services.Storage.FileKind},System.String,System.Threading.CancellationToken)">
+            <summary>Valida tamanho e tipo do arquivo enviado e devolve o tipo detectado.</summary>
+        </member>
+        <member name="M:MyCarManutecao.Services.Storage.FileSignature.SanitizeFileName(System.String,MyCarManutecao.Services.Storage.FileKind)">
+            <summary>Limpa o nome original (só para exibição/download): sem caminho, sem caracteres de controle.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Upper_0">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the Upper method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Upper_0.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Upper_0.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Upper_0.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Upper_0.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Upper_0.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Upper_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Upper_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Lower_1">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the Lower method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Lower_1.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Lower_1.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Lower_1.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Lower_1.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Lower_1.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Lower_1.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Lower_1.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Digit_2">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the Digit method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Digit_2.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Digit_2.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Digit_2.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Digit_2.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Digit_2.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Digit_2.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Digit_2.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Symbol_3">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the Symbol method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Symbol_3.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Symbol_3.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Symbol_3.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Symbol_3.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Symbol_3.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Symbol_3.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Symbol_3.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.PlateRegex_4">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the PlateRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.PlateRegex_4.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlateRegex_4.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.PlateRegex_4.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlateRegex_4.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.PlateRegex_4.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlateRegex_4.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlateRegex_4.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlateRegex_4.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Utilities">
+            <summary>Helper methods used by generated <see cref="T:System.Text.RegularExpressions.Regex"/>-derived implementations.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout">
+            <summary>Default timeout value set in <see cref="T:System.AppContext"/>, or <see cref="F:System.Text.RegularExpressions.Regex.InfiniteMatchTimeout"/> if none was set.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_hasTimeout">
+            <summary>Whether <see cref="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout"/> is non-infinite.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_asciiLettersAndDigits">
+            <summary>Supports searching for characters in or not in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".</summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

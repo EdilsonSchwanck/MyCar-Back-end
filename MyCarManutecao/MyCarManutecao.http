@@ -1,0 +1,164 @@
+@baseUrl = http://localhost:5274
+# Cole aqui o access_token retornado no register/login
+@token = COLE_O_ACCESS_TOKEN
+@vehicleId = COLE_O_ID_DO_VEICULO
+
+### Criar conta
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Edilson", "email": "edilson@exemplo.com", "password": "Senha@Forte123" }
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "edilson@exemplo.com", "password": "Senha@Forte123" }
+
+### Login com Google (id_token vindo do google_sign_in no Flutter)
+POST {{baseUrl}}/api/auth/google
+Content-Type: application/json
+
+{ "id_token": "ID_TOKEN_DO_GOOGLE" }
+
+### Renovar tokens
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refresh_token": "COLE_O_REFRESH_TOKEN" }
+
+### Meus dados
+GET {{baseUrl}}/api/account/me
+Authorization: Bearer {{token}}
+
+### Cadastrar veículo
+POST {{baseUrl}}/api/vehicles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "type": "car", "brand": "Volkswagen", "model": "Gol", "year": 2019, "plate": "ABC1D23", "current_odometer": 50000, "color": "Prata" }
+
+### Listar veículos
+GET {{baseUrl}}/api/vehicles
+Authorization: Bearer {{token}}
+
+### Registrar manutenção
+POST {{baseUrl}}/api/vehicles/{{vehicleId}}/maintenances
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "category": "oilChange",
+  "title": "Troca de óleo",
+  "date": "2026-10-01",
+  "odometer": 52000,
+  "labor_cost": 80,
+  "parts": [ { "name": "Óleo 5W30", "quantity": 4, "unit_price": 45.5, "brand": "Mobil" } ],
+  "workshop": "Oficina do Zé"
+}
+
+### Registrar abastecimento
+POST {{baseUrl}}/api/vehicles/{{vehicleId}}/fuel-records
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "date": "2026-11-05", "odometer": 52600, "liters": 38.5, "price_per_liter": 5.99, "fuel_type": "gasoline", "full_tank": true }
+
+### Criar lembrete
+POST {{baseUrl}}/api/vehicles/{{vehicleId}}/reminders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "type": "oilChange", "title": "Próxima troca de óleo", "due_odometer": 62000 }
+
+### Saúde / estatísticas / resumo para venda
+GET {{baseUrl}}/api/vehicles/{{vehicleId}}/health
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/api/vehicles/{{vehicleId}}/fuel-stats
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/api/vehicles/{{vehicleId}}/history-summary
+Authorization: Bearer {{token}}
+
+### Manutenção recorrente: a cada 10.000 km OU 12 meses (o que vier primeiro)
+POST {{baseUrl}}/api/vehicles/{{vehicleId}}/reminders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "revision",
+  "title": "Revisão",
+  "interval_km": 10000,
+  "interval_months": 12,
+  "last_done_date": "2026-01-10",
+  "last_done_odometer": 10000
+}
+
+### Lembretes vencidos / vencendo em breve de todos os veículos
+GET {{baseUrl}}/api/reminders/upcoming?only_alerts=true
+Authorization: Bearer {{token}}
+
+### Concluir lembrete (agenda o próximo ciclo). Sem corpo = hoje + km atual
+POST {{baseUrl}}/api/reminders/COLE_O_ID_DO_LEMBRETE/complete
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "done_date": "2026-11-13", "done_odometer": 20150 }
+
+### Notificações
+GET {{baseUrl}}/api/notifications?unread_only=true
+Authorization: Bearer {{token}}
+
+### Registrar aparelho para push (token do FirebaseMessaging)
+POST {{baseUrl}}/api/notifications/devices
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "token": "TOKEN_FCM_DO_APARELHO", "platform": "android" }
+
+### Enviar UMA foto do veículo de um ângulo (JPEG/PNG/WEBP até 10 MB)
+POST {{baseUrl}}/api/vehicles/{{vehicleId}}/photos
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="angle"
+
+frontLeft
+--boundary
+Content-Disposition: form-data; name="elevation_degrees"
+
+10
+--boundary
+Content-Disposition: form-data; name="file"; filename="carro.jpg"
+Content-Type: image/jpeg
+
+< ./carro.jpg
+--boundary--
+
+### Listar fotos (ordem de captura)
+GET {{baseUrl}}/api/vehicles/{{vehicleId}}/photos
+Authorization: Bearer {{token}}
+
+### Enviar nota fiscal (PDF até 20 MB; maintenance_id é opcional)
+POST {{baseUrl}}/api/vehicles/{{vehicleId}}/documents
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="title"
+
+NF troca de óleo
+--boundary
+Content-Disposition: form-data; name="file"; filename="nota.pdf"
+Content-Type: application/pdf
+
+< ./nota.pdf
+--boundary--
+
+### Listar notas do veículo
+GET {{baseUrl}}/api/vehicles/{{vehicleId}}/documents
+Authorization: Bearer {{token}}
