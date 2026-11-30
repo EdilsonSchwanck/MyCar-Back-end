@@ -1,0 +1,36 @@
+# Segredos / variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Build do .NET
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+
+# IDEs
+.vs/
+.idea/
+.vscode/
+*.DotSettings.user
+
+# Testes / cobertura
+TestResults/
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+*.coverage
+
+# Pacotes NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
